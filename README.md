@@ -1,142 +1,87 @@
 # Configuration Guide
 
-This configuration file controls logging, server settings, AI providers, and routing behavior for the application.
+This file explains and contains the complete configuration used by the application. Users only need **this single file** to understand and configure the system.
 
 ---
 
-## 📄 Overview
+## 📦 Full Configuration (Single File)
 
-This JSON file defines:
-
-* Server host and port
-* Logging behavior
-* API timeout settings
-* AI provider credentials
-* Model routing rules
+```json
+{
+  "LOG": true,
+  "LOG_LEVEL": "info",
+  "HOST": "127.0.0.1",
+  "PORT": 3456,
+  "API_TIMEOUT_MS": 600000,
+  "Providers": [
+    {
+      "name": "qwen",
+      "api_base_url": "https://portal.qwen.ai/v1/chat/completions",
+      "api_key": "YOUR_QWEN_ACCESS_TOKEN_HERE",
+      "models": [
+        "qwen3-coder-plus",
+        "qwen3-coder-plus",
+        "qwen3-coder-plus"
+      ]
+    }
+  ],
+  "Router": {
+    "default": "qwen,qwen3-coder-plus",
+    "background": "qwen,qwen3-coder-plus",
+    "think": "qwen,qwen3-coder-plus",
+    "longContext": "qwen,qwen3-coder-plus",
+    "longContextThreshold": 60000,
+    "webSearch": "qwen,qwen3-coder-plus"
+  }
+}
+```
 
 ---
 
-## ⚙️ General Settings
+## ⚙️ Configuration Explanation
 
-```json
-"LOG": true
-```
+### Logging
 
-Enables or disables application logging.
+* **LOG**: Enables or disables logging
+* **LOG_LEVEL**: Log verbosity (`debug`, `info`, `warning`, `error`)
 
-```json
-"LOG_LEVEL": "info"
-```
+### Server
 
-Sets the logging level (`debug`, `info`, `warning`, `error`).
+* **HOST**: Server host (use `127.0.0.1` for local development)
+* **PORT**: Port where the server runs
 
-```json
-"HOST": "127.0.0.1"
-```
+### API
 
-Specifies the server host (localhost by default).
+* **API_TIMEOUT_MS**: Maximum request timeout in milliseconds
 
-```json
-"PORT": 3456
-```
+### Providers
 
-Port on which the server will run.
+* **name**: Provider identifier
+* **api_base_url**: Provider API endpoint
+* **api_key**: ⚠️ Replace with your real API key
+* **models**: Allowed models for the provider
 
-```json
-"API_TIMEOUT_MS": 600000
-```
+### Router
 
-Maximum API request timeout in milliseconds (600 seconds).
+Defines which provider + model is used for different request types:
 
----
-
-## 🔌 Providers
-
-```json
-"Providers": [ { ... } ]
-```
-
-Defines external AI providers used by the system.
-
-### Qwen Provider
-
-```json
-"name": "qwen"
-```
-
-Provider identifier.
-
-```json
-"api_base_url": "https://portal.qwen.ai/v1/chat/completions"
-```
-
-Base URL for Qwen API requests.
-
-```json
-"api_key": "YOUR_QWEN_ACCESS_TOKEN_HERE"
-```
-
-⚠️ Replace this with your actual Qwen API key.
-
-```json
-"models": ["qwen3-coder-plus"]
-```
-
-List of available models for this provider.
+* **default**: Normal requests
+* **background**: Background tasks
+* **think**: Reasoning-heavy tasks
+* **longContext**: Large input handling
+* **longContextThreshold**: Size limit before switching to long-context mode
+* **webSearch**: Web search related queries
 
 ---
 
-## 🧭 Router Configuration
+## ✅ How to Use
 
-Controls which provider and model are used for different tasks.
-
-```json
-"default": "qwen,qwen3-coder-plus"
-```
-
-Used for standard requests.
-
-```json
-"background": "qwen,qwen3-coder-plus"
-```
-
-Used for background or async tasks.
-
-```json
-"think": "qwen,qwen3-coder-plus"
-```
-
-Used for reasoning-intensive tasks.
-
-```json
-"longContext": "qwen,qwen3-coder-plus"
-```
-
-Used when handling large context inputs.
-
-```json
-"longContextThreshold": 60000
-```
-
-Context length (tokens/characters) after which `longContext` routing is applied.
-
-```json
-"webSearch": "qwen,qwen3-coder-plus"
-```
-
-Used for web-search–related queries.
+1. Replace `YOUR_QWEN_ACCESS_TOKEN_HERE` with your API key
+2. Save this file
+3. Restart the application
 
 ---
 
-## ✅ Setup Checklist
+## 🔐 Security Note
 
-* Replace `YOUR_QWEN_ACCESS_TOKEN_HERE` with a valid API key
-* Ensure the selected port is free
-* Adjust timeout and log level if needed
-
----
-
-## 📝 Notes
-
-* Do not commit real API keys to version control
-* Restart the server after changing this file
+Never commit real API keys to GitHub or public repositories.
